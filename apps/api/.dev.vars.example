@@ -1,0 +1,4 @@
+# Copy to .dev.vars and replace the placeholder keys.
+# Production: set it with `wrangler secret put AI_PROVIDERS`, never in wrangler.jsonc vars.
+AI_PROVIDERS='[{"id":"gemini","kind":"gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta","model":"gemini-2.5-flash","apiKey":"<your-key>","priority":1},{"id":"openai","kind":"openai-compatible","baseUrl":"https://api.openai.com/v1","model":"gpt-4o-mini","apiKey":"<your-key>","priority":2}]'
+# PROMPT_TEMPLATE='Translate {{src}} to {{tgt}} and return JSON.'
