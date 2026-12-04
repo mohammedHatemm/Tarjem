@@ -36,8 +36,9 @@ describe("POST /api/translate", () => {
     expect(res.status).toBe(400);
   });
 
-  it("accepts a valid request (provider chain not built yet → 501)", async () => {
+  it("accepts a valid request and, with no AI_PROVIDERS configured, answers 503 ai_not_configured", async () => {
     const res = await post({ imageHash: HASH, src: "ko", tgt: "ar", tiles: [TILE] });
-    expect(res.status).toBe(501);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "ai_not_configured" });
   });
 });
