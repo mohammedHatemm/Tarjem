@@ -10,8 +10,10 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
-  }
-  // D1 and R2 are added after `wrangler login` + `wrangler d1 create tarjem` / `wrangler r2 bucket create tarjem`:
-  // "d1_databases": [{ "binding": "DB", "database_name": "tarjem", "database_id": "<id>" }],
-  // "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tarjem" }]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tarjem", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+  // database_id is a local placeholder. Replace it with the id from `wrangler d1 create tarjem`
+  // before the first deploy. R2 is added later: "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tarjem" }]
 }

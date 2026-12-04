@@ -21,8 +21,8 @@ export const TranslateRequest = z.object({
   imageHash: z.string().regex(/^[0-9a-f]{64}$/),
   src: SourceLanguage,
   tgt: TargetLanguage,
-  /** Image tiles as data URIs, prepared in the browser (the Worker never re-encodes bytes). */
-  tiles: z.array(z.string().startsWith("data:image/")).min(1),
+  /** Base64 image data URIs, prepared in the browser. No whitespace allowed, so tiles cannot collide in the cache key. */
+  tiles: z.array(z.string().regex(/^data:image\/[\w.+-]+;base64,\S+$/)).min(1),
 });
 export type TranslateRequest = z.infer<typeof TranslateRequest>;
 

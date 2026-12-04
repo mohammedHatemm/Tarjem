@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { TranslateRequest, type TranslateResponse } from "@tarjem/shared";
 import { AllProvidersFailedError, NoProvidersError, runChain } from "./ai/chain";
 import { ProvidersConfig } from "./ai/types";
+import { contentHash, getCached, putCached } from "./cache";
 
 const app = new Hono<{ Bindings: Env }>().basePath("/api");
 
@@ -13,6 +14,21 @@ app.post("/translate", async (c) => {
   if (!parsed.success) {
     return c.json({ error: "invalid_request", issues: parsed.error.issues }, 400);
   }
+  const { src, tgt, tiles } = parsed.data;
+  const db = (c.env as { DB?: D1Database }).DB;
+  let hash: string | undefined;
+  if (db) {
+    try {
+      hash = await contentHash(tiles);
+      const hit = await getCached(db, { hash, src, tgt });
+      if (hit) {
+        const out: TranslateResponse = { bubbles: hit, cached: true };
+        return c.json(out, 200);
+      }
+    } catch {
+      console.error("cache read failed");
+    }
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(c.env.AI_PROVIDERS ?? "");
@@ -22,12 +38,18 @@ app.post("/translate", async (c) => {
   const providers = ProvidersConfig.safeParse(raw);
   if (!providers.success) return c.json({ error: "ai_not_configured" }, 503);
 
-  const { src, tgt, tiles } = parsed.data;
   try {
-    const { bubbles } = await runChain(providers.data, { src, tgt, tiles }, {
+    const { bubbles, providerId } = await runChain(providers.data, { src, tgt, tiles }, {
       fetch: (input, init) => globalThis.fetch(input, init),
       promptTemplate: c.env.PROMPT_TEMPLATE || undefined,
     });
+    if (db && hash) {
+      try {
+        await putCached(db, { hash, src, tgt, bubbles, providerId });
+      } catch {
+        console.error("cache write failed");
+      }
+    }
     const out: TranslateResponse = { bubbles, cached: false };
     return c.json(out, 200);
   } catch (err) {
