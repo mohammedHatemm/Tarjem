@@ -1,0 +1,17 @@
+{
+  "name": "tarjem",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "build:wasm": "wasm-pack build crates/tarjem-image --target web --out-dir ../../apps/web/src/wasm --release",
+    "build:web": "npm run build -w @tarjem/web",
+    "build": "npm run build:wasm && npm run build:web",
+    "dev:web": "npm run dev -w @tarjem/web",
+    "dev:api": "npm run dev -w @tarjem/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && cargo test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

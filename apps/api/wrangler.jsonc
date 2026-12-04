@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tarjem",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Static export of apps/web. Asset requests are served without running the Worker;
+  // only /api/* runs Worker code.
+  "assets": {
+    "directory": "../web/out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  }
+  // D1 and R2 are added after `wrangler login` + `wrangler d1 create tarjem` / `wrangler r2 bucket create tarjem`:
+  // "d1_databases": [{ "binding": "DB", "database_name": "tarjem", "database_id": "<id>" }],
+  // "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tarjem" }]
+}
